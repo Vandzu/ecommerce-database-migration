@@ -1,0 +1,51 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Support\Facades\DB;
+use MongoDB\BSON\UTCDateTime;
+use MongoDB\BSON\ObjectId;
+
+return new class extends Migration
+{
+    public $connection = 'mongodb';
+
+    public function up(): void
+    {
+        $pgsql = DB::connection('pgsql');
+        $mongo = DB::connection('mongodb');
+        $db = $mongo->getMongoDB();
+
+        echo "Migrando password_reset_tokens...\n";
+        $tokens = $pgsql->table('password_reset_tokens')->get();
+        foreach ($tokens as $token) {
+            $db->selectCollection('password_reset_tokens')->insertOne([
+                '_id' => new ObjectId(),
+                'email' => $token->email,
+                'token' => $token->token,
+                'createdAt' => $this->toMongoDate($token->created_at),
+            ]);
+        }
+    }
+
+    public function down(): void
+    {
+        $mongo = DB::connection('mongodb');
+        $db = $mongo->getMongoDB();
+        try {
+            $db->selectCollection('password_reset_tokens')->drop();
+        } catch (\Throwable $e) {
+            // ignore if collection does not exist
+        }
+    }
+
+    private function toMongoDate($timestamp): ?UTCDateTime
+    {
+        if (!$timestamp) {
+            return null;
+        }
+        if (is_string($timestamp)) {
+            $timestamp = strtotime($timestamp);
+        }
+        return new UTCDateTime($timestamp * 1000);
+    }
+};
