@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Review;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
+use MongoDB\BSON\ObjectId;
 
 class ReviewController extends Controller
 {
@@ -18,26 +19,24 @@ class ReviewController extends Controller
         ]);
     }
 
-    public function store(Request $request, int $orderItemId)
+    public function store(Request $request)
     {
-        $validated = $request->validate([
-            'rating' => 'required|integer|min:1|max:5',
-            'comment' => 'string|nullable',
-        ]);
-
         Review::create([
-            'order_item_id' => $orderItemId,
-            'rating' => $validated['rating'],
-            'comment' => $validated['comment'] ?? null,
+            'orderId' => new ObjectId($request->orderId),
+            'productId' => new ObjectId($request->productId),
+            'rating' => $request->rating,
+            'comment' => $request->comment,
+            'createdAt' => now(),
+            'updatedAt' => now(),
         ]);
 
         return redirect()->route('orders');
     }
 
-    public function update(Request $request, int $reviewId)
+    public function update(Request $request, string $reviewId)
     {
         $validated = $request->validate([
-            'rating' => 'required|integer|min:1|max:5',
+            'rating' => 'integer|min:1|max:5',
             'comment' => 'string|nullable',
         ]);
 
@@ -49,23 +48,26 @@ class ReviewController extends Controller
         return redirect()->route('orders');
     }
 
-    public function storeApi(Request $request, int $orderItemId)
+    public function storeApi(Request $request)
     {
-        $validated = $request->validate([
+        $request->validate([
             'rating' => 'required|integer|min:1|max:5',
             'comment' => 'string|nullable',
         ]);
 
         $review = Review::create([
-            'order_item_id' => $orderItemId,
-            'rating' => $validated['rating'],
-            'comment' => $validated['comment'] ?? null,
+            'orderId' => new ObjectId($request->orderId),
+            'productId' => new ObjectId($request->productId),
+            'rating' => $request->rating,
+            'comment' => $request->comment,
+            'createdAt' => now(),
+            'updatedAt' => now(),
         ]);
 
         return response()->json($review, 201);
     }
 
-    public function updateApi(Request $request, int $reviewId)
+    public function updateApi(Request $request, string $reviewId)
     {
         $validated = $request->validate([
             'rating' => 'required|integer|min:1|max:5',

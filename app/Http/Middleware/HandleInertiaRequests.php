@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\Product;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
@@ -52,7 +53,52 @@ class HandleInertiaRequests extends Middleware
             ],
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
             'toast' => fn() => $request->session()->get('toast'),
-            'cartItems' => fn() => $request->user()?->cart?->cartItems,
+            'cartItems' => fn() => $this->getCartItems($request),
         ];
+    }
+
+    /**
+     * Get cart items with product data from the products collection
+     *
+     * @param Request $request
+     * @return array
+     */
+    protected function getCartItems(Request $request): array
+    {
+        $user = $request->user();
+        
+        if (!$user || empty($user->cart['items'])) {
+            return [];
+        }
+
+        $cartItems = $user->cart['items'];
+        
+        // Extract all product IDs from cart items
+        $productIds = array_map(fn($item) => $item['productId'], $cartItems);
+        
+        // Fetch all products in one query
+        $products = Product::whereIn('_id', $productIds ?? [])->get()->keyBy('_id');
+        
+        // Map cart items with their corresponding product data
+        return array_values(array_filter(array_map(function($item) use ($products) {
+            $productId = $item['productId']?->__toString();
+            $product = $products->get($productId);
+            
+            // Skip if product not found (e.g., deleted product)
+            if (!$product) {
+                return null;
+            }
+            
+            return [
+                'product_id' => $productId,
+                'quantity' => $item['quantity'],
+                'product' => [
+                    'id' => $product->_id,
+                    'name' => $product->name,
+                    'price' => $product->price,
+                    'firstImage' => $product->images[0] ?? null,
+                ],
+            ];
+        }, $cartItems)));
     }
 }

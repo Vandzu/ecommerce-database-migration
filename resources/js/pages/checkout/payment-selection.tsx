@@ -9,30 +9,30 @@ import { toast } from "sonner";
 
 type CreditCardPaymentMethod = {
   id: number;
-  card_holder_name: string;
-  last_four_digits: string;
-  expiration_month: string;
-  expiration_year: string;
+  cardHolderName: string;
+  lastFourDigits: string;
+  expirationMonth: string;
+  expirationYear: string;
   brand?: string;
 };
 
 type BankTicket = {
   barcode: string;
-  created_at: string;
-  expiration_date: string;
+  createdAt: string;
+  expirationDate: string;
   id: number;
-  payment_method_id: number;
-  updated_at: string;
+  paymentMethodId: number;
+  updatedAt: string;
   url: string;
 };
 
 type PixDetails = {
   id: number;
-  payment_method_id: number;
-  qr_code: string;
-  expiration_datetime: string;
-  created_at: string;
-  updated_at: string;
+  paymentMethodId: number;
+  qrCode: string;
+  expirationDatetime: string;
+  createdAt: string;
+  updatedAt: string;
 };
 
 type PageProps = {
@@ -114,14 +114,14 @@ export default function PaymentSelection({
     if (
       paymentMethods?.pix?.length &&
       paymentMethods.pix.some(
-        (p) => p.expiration_datetime > new Date().toISOString()
+        (p) => p.expirationDatetime > new Date().toISOString()
       )
     ) {
       setSelectedMethod("pix");
     } else if (
       paymentMethods?.bankTicket?.length &&
       paymentMethods.bankTicket.some(
-        (b) => b.expiration_date > new Date().toISOString()
+        (b) => b.expirationDate > new Date().toISOString()
       )
     ) {
       setSelectedMethod("bankTicket");
@@ -131,7 +131,7 @@ export default function PaymentSelection({
   const validBankTicket = useMemo(() => {
     if (paymentMethods?.bankTicket?.length) {
       const findValidBankTicket = paymentMethods.bankTicket.find(
-        (b) => b.expiration_date > new Date().toISOString()
+        (b) => b.expirationDate > new Date().toISOString()
       );
       return findValidBankTicket;
     }
@@ -141,7 +141,7 @@ export default function PaymentSelection({
   const validPix = useMemo(() => {
     if (paymentMethods?.pix?.length) {
       const findValidPix = paymentMethods.pix.find(
-        (p) => new Date(p.expiration_datetime) > new Date()
+        (p) => new Date(p.expirationDatetime) > new Date()
       );
       return findValidPix;
     }
@@ -149,10 +149,10 @@ export default function PaymentSelection({
   }, [paymentMethods]);
 
   const { data, setData, post, put, processing, errors } = useForm({
-    card_holder_name: "",
-    card_number: "",
-    expiration_month: "",
-    expiration_year: "",
+    cardHolderName: "",
+    cardNumber: "",
+    expirationMonth: "",
+    expirationYear: "",
     brand: ""
   });
 
@@ -196,8 +196,8 @@ export default function PaymentSelection({
                     />
                     <span>
                       {creditCard.brand?.toUpperCase() || "Cartão"} ****{" "}
-                      {creditCard.last_four_digits} — vence{" "}
-                      {creditCard.expiration_month}/{creditCard.expiration_year}
+                      {creditCard.lastFourDigits} — vence{" "}
+                      {creditCard.expirationMonth}/{creditCard.expirationYear}
                     </span>
                   </label>
                 ))}
@@ -258,14 +258,14 @@ export default function PaymentSelection({
                   <input
                     type="text"
                     className="w-full border rounded px-3 py-2"
-                    value={data.card_holder_name}
+                    value={data.cardHolderName}
                     onChange={(e) =>
-                      setData("card_holder_name", e.target.value)
+                      setData("cardHolderName", e.target.value)
                     }
                   />
-                  {errors.card_holder_name && (
+                  {errors.cardHolderName && (
                     <p className="text-red-500 text-sm">
-                      {errors.card_holder_name}
+                      {errors.cardHolderName}
                     </p>
                   )}
                 </div>
@@ -277,14 +277,14 @@ export default function PaymentSelection({
                   <input
                     type="text"
                     className="w-full border rounded px-3 py-2"
-                    value={formatCardNumber(data.card_number)}
+                    value={formatCardNumber(data.cardNumber)}
                     onChange={(e) =>
-                      setData("card_number", sanitizeCardNumber(e.target.value))
+                      setData("cardNumber", sanitizeCardNumber(e.target.value))
                     }
                     maxLength={19}
                   />
-                  {errors.card_number && (
-                    <p className="text-red-500 text-sm">{errors.card_number}</p>
+                  {errors.cardNumber && (
+                    <p className="text-red-500 text-sm">{errors.cardNumber}</p>
                   )}
                 </div>
 
@@ -297,18 +297,18 @@ export default function PaymentSelection({
                     inputMode="numeric"
                     className="w-full border rounded px-3 py-2"
                     placeholder="MM"
-                    value={data.expiration_month}
+                    value={data.expirationMonth}
                     onChange={(e) => {
                       const onlyNumbers = e.target.value.replace(/\D/g, "");
                       if (onlyNumbers.length <= 2) {
-                        setData("expiration_month", onlyNumbers);
+                        setData("expirationMonth", onlyNumbers);
                       }
                     }}
                     maxLength={2}
                   />
-                  {errors.expiration_month && (
+                  {errors.expirationMonth && (
                     <p className="text-red-500 text-sm">
-                      {errors.expiration_month}
+                      {errors.expirationMonth}
                     </p>
                   )}
                 </div>
@@ -322,18 +322,18 @@ export default function PaymentSelection({
                     inputMode="numeric"
                     className="w-full border rounded px-3 py-2"
                     placeholder="AAAA"
-                    value={data.expiration_year}
+                    value={data.expirationYear}
                     onChange={(e) => {
                       const onlyNumbers = e.target.value.replace(/\D/g, "");
                       if (onlyNumbers.length <= 4) {
-                        setData("expiration_year", onlyNumbers);
+                        setData("expirationYear", onlyNumbers);
                       }
                     }}
                     maxLength={4}
                   />
-                  {errors.expiration_year && (
+                  {errors.expirationYear && (
                     <p className="text-red-500 text-sm">
-                      {errors.expiration_year}
+                      {errors.expirationYear}
                     </p>
                   )}
                 </div>
@@ -394,7 +394,7 @@ export default function PaymentSelection({
                     type="text"
                     className="w-full border rounded px-3 py-2"
                     value={new Date(
-                      validBankTicket.expiration_date
+                      validBankTicket.expirationDate
                     ).toLocaleDateString("pt-BR")}
                     readOnly
                   />
@@ -410,12 +410,12 @@ export default function PaymentSelection({
                       name="pixKey"
                       type="text"
                       className="w-full border rounded px-3 py-2"
-                      value={validPix.qr_code}
+                      value={validPix.qrCode}
                       readOnly
                     />
                     <button
                       onClick={() => {
-                        navigator.clipboard.writeText(validPix.qr_code);
+                        navigator.clipboard.writeText(validPix.qrCode);
                         toast.success("Chave PIX copiada com sucesso!");
                       }}
                       className="bg-blue-600 text-white p-2 rounded"
@@ -427,7 +427,7 @@ export default function PaymentSelection({
                 <QRCode
                   size={256}
                   style={{ height: "auto", maxWidth: "100%", width: "100%" }}
-                  value={validPix.qr_code}
+                  value={validPix.qrCode}
                   viewBox={`0 0 256 256`}
                 />
               </div>

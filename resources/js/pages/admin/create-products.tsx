@@ -28,22 +28,22 @@ type ProductForm = {
   description: string;
   price: string;
   stock: number | null;
-  category_id: number;
-  brand_id: number;
+  category_id: string;
+  brand_id: string;
   active: "1" | "0";
 };
 
 export default function CreateProduct() {
   const [productImages, setProductImages] = useState<
-    { id: number; image_url: string }[]
+    { id: string; image_url: string }[]
   >([]);
   const { categories, brands, product } = usePage<
     SharedData & {
-      categories: { id: number; name: string }[];
-      brands: { id: number; name: string }[];
+      categories: { id: string; name: string }[];
+      brands: { id: string; name: string }[];
       product?: ProductForm & {
-        id: number;
-        images: { id: number; image_url: string }[];
+        id: string;
+        images: { id: string; image_url: string }[];
       };
     }
   >().props;
@@ -52,7 +52,7 @@ export default function CreateProduct() {
     useForm<
       ProductForm & {
         images?: File[] | null;
-        images_ids?: number[];
+        images_ids?: string[];
         _method?: string;
       }
     >({
@@ -60,8 +60,8 @@ export default function CreateProduct() {
       description: "",
       price: "",
       stock: null,
-      category_id: categories?.[0]?.id || 0,
-      brand_id: brands?.[0]?.id || 0,
+      category_id: categories?.[0]?.id || "",
+      brand_id: brands?.[0]?.id || "",
       active: "1",
       images: [],
       images_ids: [],
@@ -79,7 +79,7 @@ export default function CreateProduct() {
       setData("active", product.active ? "1" : "0");
       setData(
         "images_ids",
-        product.images.map((image) => image.id)
+        product.images.map((image) => `${image.id}`)
       );
       setData("_method", "PUT");
       setProductImages(product.images);
@@ -89,7 +89,7 @@ export default function CreateProduct() {
   useEffect(() => {
     setProductImages(
       product?.images.filter((image) => data.images_ids?.includes(image.id)) ||
-        []
+      []
     );
   }, [data.images_ids]);
 
@@ -200,7 +200,7 @@ export default function CreateProduct() {
               <select
                 id="category_id"
                 value={data.category_id}
-                onChange={(e) => setData("category_id", Number(e.target.value))}
+                onChange={(e) => setData("category_id", e.target.value)}
                 className="form-select block w-full rounded-lg border border-input bg-background px-3 py-2 text-sm shadow-sm"
               >
                 {categories?.map((category) => (
@@ -218,7 +218,7 @@ export default function CreateProduct() {
               <select
                 id="brand"
                 value={data.brand_id}
-                onChange={(e) => setData("brand_id", Number(e.target.value))}
+                onChange={(e) => setData("brand_id", e.target.value)}
                 className="form-select block w-full rounded-lg border border-input bg-background px-3 py-2 text-sm shadow-sm"
               >
                 {brands?.map((brand) => (
@@ -252,7 +252,7 @@ export default function CreateProduct() {
                   setData("images", files);
                   setData(
                     "images_ids",
-                    storedImageIds.map((id) => Number(id))
+                    storedImageIds.map((id) => id)
                   );
                 }}
                 initialImages={productImages?.map((image) => ({

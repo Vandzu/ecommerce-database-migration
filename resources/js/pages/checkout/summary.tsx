@@ -4,33 +4,38 @@ import { BreadcrumbItem } from "@/types";
 import { Head, router } from "@inertiajs/react";
 import { ImageIcon } from "lucide-react";
 import { useState } from "react";
+import QRCode from "react-qr-code";
 
-interface Address {
-  id: number;
+export interface Address {
+  id: string;
+  userId: number;
+  zipCode: string;
   street: string;
   number: string;
   complement: string | null;
   district: string;
   city: string;
   state: string;
-  zip_code: string;
+  isDefault: boolean;
+  createdAt: string;
+  updatedAt: string;
 }
 
 interface PaymentMethod {
-  id: number;
+  id: string;
   type: number; // 1 = cartão, 2 = pix, 3 = boleto
-  credit_card_details?: {
-    last_four_digits: string;
+  creditCard?: {
+    lastFourDigits: string;
     brand: string;
   };
-  pix_details?: {
-    qr_code: string;
-    expiration_datetime: string;
+  pix?: {
+    qrCode: string;
+    expirationDatetime: string;
   };
-  bank_ticket_details?: {
+  bankTicket?: {
     barcode: string;
     url: string;
-    expiration_date: string;
+    expirationDate: string;
   };
 }
 
@@ -92,8 +97,8 @@ export default function OrderSummary({ address, paymentMethod }: Props) {
           <div>
             <p>
               <strong>Cartão:</strong>{" "}
-              {paymentMethod?.credit_card_details?.brand} ****{" "}
-              {paymentMethod?.credit_card_details?.last_four_digits}
+              {paymentMethod?.creditCard?.brand} ****{" "}
+              {paymentMethod?.creditCard?.lastFourDigits}
             </p>
           </div>
         );
@@ -102,6 +107,12 @@ export default function OrderSummary({ address, paymentMethod }: Props) {
           <div>
             <p>
               <strong>PIX:</strong> QR Code gerado
+              <QRCode
+                  size={256}
+                  style={{ height: "auto", maxWidth: "50%", width: "50%" }}
+                  value={paymentMethod?.pix?.qrCode ?? ''}
+                  viewBox={`0 0 256 256`}
+                />
             </p>
           </div>
         );
@@ -110,7 +121,7 @@ export default function OrderSummary({ address, paymentMethod }: Props) {
           <div>
             <p>
               <strong>Boleto:</strong>{" "}
-              {paymentMethod?.bank_ticket_details?.barcode}
+              {paymentMethod?.bankTicket?.barcode}
             </p>
           </div>
         );
@@ -172,7 +183,7 @@ export default function OrderSummary({ address, paymentMethod }: Props) {
               <p>
                 {address?.district} - {address?.city}/{address?.state}
               </p>
-              <p>CEP: {address?.zip_code}</p>
+              <p>CEP: {address?.zipCode}</p>
             </div>
           </div>
           <div>

@@ -3,23 +3,36 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\Model;
+use MongoDB\Laravel\Eloquent\Model;
 
 class Review extends Model
 {
     use HasFactory;
+    
+    public $connection = 'mongodb';
     protected $table = 'reviews';
 
     protected $fillable = [
+        'orderId',
+        'productId',
         'rating',
-        'created_at',
-        'order_item_id',
-        'updated_at',
-        'comment'
+        'comment',
+        'createdAt',
+        'updatedAt'
     ];
 
-    public function orderItem()
+    protected $casts = [
+        'createdAt' => 'datetime',
+        'updatedAt' => 'datetime',
+    ];
+
+    public function order()
     {
-        return $this->belongsTo(OrderItem::class, 'order_item_id', 'id');
+        return $this->belongsTo(Order::class, 'orderId', '_id');
+    }
+
+    public function product()
+    {
+        return $this->belongsTo(Product::class, 'productId', '_id');
     }
 }

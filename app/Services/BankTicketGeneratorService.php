@@ -13,12 +13,12 @@ class BankTicketGeneratorService
     {
         $barcode = $this->generateBarcode();
         $url = $this->generateUrl($barcode);
-        $expirationDate = Carbon::now()->addDays(3)->toDateString();
+        $expirationDate = Carbon::now()->addDays(3);
 
         return [
             'barcode' => $barcode,
             'url' => $url,
-            'expiration_date' => $expirationDate,
+            'expirationDate' => $expirationDate,
         ];
     }
 

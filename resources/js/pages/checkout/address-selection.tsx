@@ -5,6 +5,7 @@ import { BreadcrumbItem } from "@/types";
 import { Head, useForm } from "@inertiajs/react";
 import { Label } from "@radix-ui/react-label";
 import { useEffect, useState } from "react";
+import { Address } from "./summary";
 
 const breadcrumbs: BreadcrumbItem[] = [
   {
@@ -16,29 +17,14 @@ const breadcrumbs: BreadcrumbItem[] = [
     href: "/checkout/address-selection"
   }
 ];
-export interface Address {
-  id: number;
-  user_id: number;
-  zip_code: string;
-  street: string;
-  number: string;
-  complement: string | null;
-  district: string;
-  city: string;
-  state: string;
-  is_default: boolean;
-  created_at: string;
-  updated_at: string;
-}
-
 interface Props {
   addresses: Address[];
 }
 
 export default function AddressSelection({ addresses }: Props) {
-  const [selectedId, setSelectedId] = useState<number | null>(null);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
   const { data, setData, post, put, processing, reset, errors } = useForm({
-    zip_code: "",
+    zipCode: "",
     street: "",
     number: "",
     complement: "",
@@ -49,7 +35,7 @@ export default function AddressSelection({ addresses }: Props) {
 
   useEffect(() => {
     if (addresses.length > 0) {
-      const defaultAddress = addresses.find((a) => a.is_default);
+      const defaultAddress = addresses.find((a) => a.isDefault);
       if (defaultAddress) {
         setSelectedId(defaultAddress.id);
       } else {
@@ -102,7 +88,7 @@ export default function AddressSelection({ addresses }: Props) {
                 <p>
                   {address.district} - {address.city}/{address.state}
                 </p>
-                <p>CEP: {address.zip_code}</p>
+                <p>CEP: {address.zipCode}</p>
               </div>
             </li>
           ))}
@@ -142,13 +128,13 @@ export default function AddressSelection({ addresses }: Props) {
                   id="zip_code"
                   type="number"
                   step="0.01"
-                  value={data.zip_code}
-                  onChange={(e) => setData("zip_code", e.target.value)}
+                  value={data.zipCode}
+                  onChange={(e) => setData("zipCode", e.target.value)}
                   required
                   placeholder="Digite o CEP"
                   className="shadow-sm"
                 />
-                <InputError className="mt-2" message={errors.zip_code} />
+                <InputError className="mt-2" message={errors.zipCode} />
               </div>
               <div className="grid gap-2">
                 <Label htmlFor="street">Rua</Label>

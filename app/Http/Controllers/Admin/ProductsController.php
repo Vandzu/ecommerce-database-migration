@@ -16,19 +16,25 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 use Inertia\Response;
+use MongoDB\BSON\ObjectId;
 
 class ProductsController extends Controller
 {
-    private int|null $productId = null;
+    private string|null $productId = null;
+
+    private function getProductsPaginated(Request $request)
+    {
+        return Product::with('category')
+            ->when($request->search, function ($query, $search) {
+                $query->where('name', 'ILIKE', "%{$search}%");
+            })
+            ->paginate(10);
+    }
 
     public function index(Request $request): Response
     {
         return Inertia::render('admin/index-products', [
-            'products' => Product::with('category')
-                ->when($request->search, function ($query, $search) {
-                    $query->where('name', 'ILIKE', "%{$search}%");
-                })
-                ->paginate(10),
+            'products' => $this->getProductsPaginated($request),
             'search' => $request->search
         ]);
     }
@@ -52,8 +58,8 @@ class ProductsController extends Controller
             'name' => ['required', 'string', 'max:255'],
             'description' => ['required', 'string'],
             'price' => ['required', 'numeric', 'min:0'],
-            'category_id' => ['required', 'integer', 'exists:categories,id'],
-            'brand_id' => ['required', 'integer', 'exists:brands,id'],
+            'category_id' => ['required', 'string', 'exists:categories,id'],
+            'brand_id' => ['required', 'string', 'exists:brands,id'],
             'active' => ['required', 'boolean'],
             'stock' => ['required', 'integer'],
             'images' => ['nullable', 'array'],
@@ -66,11 +72,13 @@ class ProductsController extends Controller
             $product = Product::create([
                 'name' => $request->name,
                 'description' => $request->description,
-                'price' => $request->price,
-                'category_id' => $request->category_id,
-                'brand_id' => $request->brand_id,
-                'active' => $request->active,
-                'stock' => $request->stock,
+                'price' => floatval($request->price),
+                'categoryId' => new ObjectId($request->category_id),
+                'brandId' => new ObjectId($request->brand_id),
+                'active' => $request->active == 1,
+                'stock' => intval($request->stock),
+                'createdAt' => now(),
+                'updatedAt' => now(),
             ]);
 
             $this->productId = $product->id;
@@ -128,64 +136,62 @@ class ProductsController extends Controller
     /**
      * Update the product's data.
      */
-    public function update(Request $request, int $productId): RedirectResponse
+    public function update(Request $request, string $productId): RedirectResponse
     {
         try {
             $request->validate([
                 'name' => ['required', 'string', 'max:255'],
                 'description' => ['required', 'string'],
                 'price' => ['required', 'numeric', 'min:0'],
-                'category_id' => ['required', 'integer', 'exists:categories,id'],
-                'brand_id' => ['required', 'integer', 'exists:brands,id'],
+                'category_id' => ['required', 'string', 'exists:categories,id'],
+                'brand_id' => ['required', 'string', 'exists:brands,id'],
                 'active' => ['required', 'boolean'],
                 'stock' => ['required', 'integer'],
-                'images_ids' => ['array', 'exists:product_images,id'],
+                'images_ids' => ['array'],
             ]);
 
-            DB::beginTransaction();
+            DB::connection('mongodb')->transaction(function () use ($request, $productId) {
+                Product::find($productId)->update([
+                    'name' => $request->name,
+                    'description' => $request->description,
+                    'price' => $request->price,
+                    'categoryId' => new ObjectId($request->category_id),
+                    'brandId' => new ObjectId($request->brand_id),
+                    'active' => $request->active,
+                    'stock' => $request->stock,
+                ]);
 
-            Product::find($productId)->update([
-                'name' => $request->name,
-                'description' => $request->description,
-                'price' => $request->price,
-                'category_id' => $request->category_id,
-                'brand_id' => $request->brand_id,
-                'active' => $request->active,
-                'stock' => $request->stock,
-            ]);
+                $this->productId = $productId;
 
-            $this->productId = $productId;
+                if ($request->has('images_ids')) {
+                    $productImages = ProductImage::whereIn('id', $request->images_ids)
+                        ->where('product_id', $productId)
+                        ->select(['id', 'image_url'])
+                        ->get();
 
-            if ($request->has('images_ids')) {
-                $productImages = ProductImage::whereIn('id', $request->images_ids)
-                    ->where('product_id', $productId)
-                    ->select(['id', 'image_url'])
-                    ->get();
+                    foreach ($productImages as $productImage) {
+                        Storage::disk('public')->delete($productImage->image_url);
+                    }
 
-                foreach ($productImages as $productImage) {
-                    Storage::disk('public')->delete($productImage->image_url);
+                    ProductImage::where('product_id', $productId)
+                        ->whereNotIn('id', $request->images_ids)
+                        ->delete();
+                } else {
+                    ProductImage::where('product_id', $productId)
+                        ->delete();
+                    Storage::disk('public')->deleteDirectory("products/{$productId}");
                 }
 
-                ProductImage::where('product_id', $productId)
-                    ->whereNotIn('id', $request->images_ids)
-                    ->delete();
-            } else {
-                ProductImage::where('product_id', $productId)
-                    ->delete();
-                Storage::disk('public')->deleteDirectory("products/{$productId}");
-            }
-
-            if ($request->hasFile('images')) {
-                foreach ($request->file('images') as $image) {
-                    $imageUrl = $image->store("products/{$productId}", 'public');
-                    ProductImage::create([
-                        'product_id' => $productId,
-                        'image_url' => $imageUrl,
-                    ]);
+                if ($request->hasFile('images')) {
+                    foreach ($request->file('images') as $image) {
+                        $imageUrl = $image->store("products/{$productId}", 'public');
+                        ProductImage::create([
+                            'product_id' => $productId,
+                            'image_url' => $imageUrl,
+                        ]);
+                    }
                 }
-            }
-
-            DB::commit();
+            });
 
             return redirect(route('products'))
                 ->with('toast', [
@@ -247,47 +253,66 @@ class ProductsController extends Controller
     public function show(string $id): Response
     {
         $product = Product::with(['category', 'brand'])->findOrFail($id);
-        $images = ProductImage::where('product_id', $id)->get(['id', 'image_url']);
+        $images = ProductImage::where('productId', $id)->get();
         $reviews = Review::query()
-            ->select([
-                'reviews.id',
-                'reviews.rating',
-                'reviews.comment',
-                'reviews.created_at',
-                'users.name as user_name',
-            ])
-            ->join('order_items', 'reviews.order_item_id', '=', 'order_items.id')
-            ->leftJoin('orders', 'order_items.order_id', '=', 'orders.id')
-            ->leftJoin('users', 'orders.user_id', '=', 'users.id')
-            ->where('order_items.product_id', $id)
-            ->orderByDesc('reviews.created_at')
-            ->get();
+            ->raw(function ($collection) use ($id) {
+                return $collection->aggregate([
+                    ['$match' => ['productId' => new ObjectId($id)]],
+                    [
+                        '$lookup' => [
+                            'from' => 'orders',
+                            'localField' => 'orderId',
+                            'foreignField' => '_id',
+                            'as' => 'order'
+                        ]
+                    ],
+                    ['$unwind' => ['path' => '$order', 'preserveNullAndEmptyArrays' => true]],
+                    [
+                        '$lookup' => [
+                            'from' => 'users',
+                            'localField' => 'order.user_id',
+                            'foreignField' => '_id',
+                            'as' => 'user'
+                        ]
+                    ],
+                    ['$unwind' => ['path' => '$user', 'preserveNullAndEmptyArrays' => true]],
+                    [
+                        '$project' => [
+                            '_id' => 1,
+                            'rating' => 1,
+                            'comment' => 1,
+                            'createdAt' => 1,
+                            'userName' => '$user.name'
+                        ]
+                    ],
+                    ['$sort' => ['createdAt' => -1]]
+                ]);
+            });
 
         return Inertia::render('product-details', [
             'product' => [
                 ...$product->toArray(),
                 'images' => $images->map(fn($img) => [
-                    'id' => (string) $img->id,
+                    'id' => (string) $img->_id,
                     'image_url' => $img->image_url
                 ]),
                 'category' => $product->category ? [
-                    'id' => (string) $product->category->id,
+                    'id' => (string) $product->category->_id,
                     'name' => $product->category->name,
                     'icon' => $product->category->icon,
                     'description' => $product->category->description
                 ] : null,
                 'brand' => $product->brand ? [
-                    'id' => (string) $product->brand->id,
+                    'id' => (string) $product->brand->_id,
                     'name' => $product->brand->name
-                ] : null,
-                'price' => $product->price !== null ? number_format($product->price, 2, '.', '') : null
+                ] : null
             ],
             'reviews' => collect($reviews)->map(fn($review) => [
-                'id' => (string) $review->id,
+                'id' => (string) $review->_id,
                 'rating' => $review->rating,
                 'comment' => $review->comment,
-                'created_at' => $review->created_at,
-                'user_name' => $review->user_name ?? 'Anônimo'
+                'createdAt' => $review->createdAt,
+                'userName' => $review->userName ?? 'Anônimo'
             ])->toArray()
         ]);
     }
@@ -304,11 +329,7 @@ class ProductsController extends Controller
     {
         return [
             'props' => [
-                'products' => Product::with('category')
-                    ->when($request->search, function ($query, $search) {
-                        $query->where('name', 'ILIKE', "%{$search}%");
-                    })
-                    ->paginate(10)
+                'products' => $this->getProductsPaginated($request),
             ]
         ];
     }

@@ -4,7 +4,7 @@ import { usePage } from "@inertiajs/react";
 import { createContext, useContext, useEffect, useState } from "react";
 
 export type CartItem = {
-  id: number;
+  id: string;
   name: string;
   price: number;
   imageUrl: string | null;

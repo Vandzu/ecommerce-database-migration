@@ -19,7 +19,7 @@ Route::get('/products/{id}', [ProductsController::class, 'show'])->name('product
 Route::group(['middleware' => 'auth', 'prefix' => 'api'], function () {
     Route::post('cart', [CartItemController::class, 'store']);
     Route::get('/orders', [OrderController::class, 'indexApi']);
-    Route::post('/review/{order_item_id}', [ReviewController::class, 'storeApi']);
+    Route::post('/review', [ReviewController::class, 'storeApi']);
     Route::put('/review/{review_id}', [ReviewController::class, 'updateApi']);
     Route::post('/payment-methods', [PaymentMethodController::class, 'storeApi']);
 });
@@ -37,7 +37,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('/payment-methods/pix', [PaymentMethodController::class, 'generatePixDetails'])->name('payment-methods.pix-details.generate');
     Route::get('/orders', [OrderController::class, 'index'])->name('orders');
     Route::put('/review/{review_id}', [ReviewController::class, 'update'])->name('review.update');
-    Route::post('/review/{order_item_id}', [ReviewController::class, 'store'])->name('review.store');
+    Route::post('/review', [ReviewController::class, 'store'])->name('review.store');
 });
 
 require __DIR__ . '/settings.php';

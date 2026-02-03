@@ -6,24 +6,24 @@ import { BookImage, CheckIcon, ShoppingCart, Star } from "lucide-react";
 import { useState } from "react";
 
 interface ProductImage {
-    id: number;
+    id: string;
     image_url: string;
 }
 
 interface Category {
-    id: number;
+    id: string;
     name: string;
     icon: string;
     description: string;
 }
 
 interface Brand {
-    id: number;
+    id: string;
     name: string;
 }
 
 interface Review {
-    id: number;
+    id: string;
     rating: number;
     comment: string;
     created_at: string;
@@ -31,7 +31,7 @@ interface Review {
 }
 
 interface Product {
-    id: number;
+    id: string;
     name: string;
     description: string;
     price: number;
@@ -174,7 +174,7 @@ export default function ProductDetails({ product, reviews }: ProductDetailsProps
                                     ))}
                                 </div>
                                 <span className="text-sm text-[#706f6c] dark:text-[#A1A09A]">
-                                    {averageRating?.toFixed(1)} ({reviews.length}{" "}
+                                    {averageRating.toFixed(1)} ({reviews.length}{" "}
                                     {reviews.length === 1 ? "avaliação" : "avaliações"})
                                 </span>
                             </div>
@@ -182,7 +182,7 @@ export default function ProductDetails({ product, reviews }: ProductDetailsProps
                             {/* Price */}
                             <div className="border-y border-[#e3e3e0] py-6 dark:border-[#3E3E3A]">
                                 <p className="text-4xl font-bold text-[#f53003] dark:text-[#FF4433]">
-                                    R$ {parseFloat(`${product.price}`)?.toFixed(2)}
+                                    R$ {product.price.toFixed(2)}
                                 </p>
                                 <p className="mt-2 text-sm text-[#706f6c] dark:text-[#A1A09A]">
                                     {product.stock > 0

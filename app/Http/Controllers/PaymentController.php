@@ -12,27 +12,36 @@ class PaymentController extends Controller
     {
         $user = $request->user();
 
-        $paymentMethods = $user->paymentMethods;
+        $paymentMethods = collect($user->paymentMethods);
 
         return Inertia::render('checkout/payment-selection', [
             'addresses' => $user->addresses,
             'paymentMethods' => [
-                'credit' => $paymentMethods
+                'creditCard' => $paymentMethods
                     ->where('type', PaymentMethodEnum::CREDIT_CARD->value)
-                    ->map(fn($method) => $method->creditCardDetails)
-                    ->filter()
+                    ->filter(fn ($method) => isset($method['creditCard']))
+                    ->map(fn ($method) => [
+                        ...$method['creditCard'],
+                        'id' => $method['id']->__toString(),
+                    ])
                     ->values(),
 
                 'bankTicket' => $paymentMethods
                     ->where('type', PaymentMethodEnum::BANK_TICKET->value)
-                    ->map(fn($method) => $method->bankTicketDetails)
-                    ->filter()
+                    ->filter(fn ($method) => isset($method['bankTicket']))
+                    ->map(fn ($method) => [
+                        ...$method['bankTicket'],
+                        'id' => $method['id']->__toString(),
+                    ])
                     ->values(),
 
                 'pix' => $paymentMethods
                     ->where('type', PaymentMethodEnum::PIX->value)
-                    ->map(fn($method) => $method->pixDetails)
-                    ->filter()
+                    ->filter(fn ($method) => isset($method['pix']))
+                    ->map(fn ($method) => [
+                        ...$method['pix'],
+                        'id' => $method['id']->__toString(),
+                    ])
                     ->values(),
             ]
         ]);

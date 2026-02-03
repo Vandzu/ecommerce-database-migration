@@ -6,14 +6,14 @@ import { Head, Link, usePage } from "@inertiajs/react";
 import { BookImage, CheckIcon } from "lucide-react";
 
 interface Category {
-  id: number;
+  id: string;
   name: string;
   sales: number;
   icon: string | null;
 }
 
 interface Product {
-  id: number;
+  id: string;
   name: string;
   price: number;
   image: string | null;

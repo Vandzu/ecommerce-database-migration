@@ -2,12 +2,13 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Model;
+use MongoDB\Laravel\Eloquent\Model;
 
 class Cart extends Model
 {
     protected $table = 'carts';
 
+    public $connection = 'mongodb';
 
     public function cartItems()
     {

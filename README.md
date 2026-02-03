@@ -565,7 +565,7 @@ Este projeto está sob a licença MIT.
 
 ## 👨‍💻 Autor
 
-Vanderson Lima
+Vanderson Gomes
 
 ---
 

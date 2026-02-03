@@ -3,39 +3,32 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\Model;
+use MongoDB\Laravel\Eloquent\Model;
 
 class Order extends Model
 {
     use HasFactory;
 
+    public $connection = 'mongodb';
+
     protected $fillable = [
-        'user_id',
-        'address_id',
+        'userId',
         'status',
         'total',
-        'payment_method_id',
+        'createdAt',
+        'address',
+        'payment',
+        'items',
+    ];
+
+    protected $casts = [
+        'createdAt' => 'datetime',
     ];
 
     const UPDATED_AT = null;
 
     public function user()
     {
-        return $this->hasOne(User::class, 'id', 'user_id');
-    }
-
-    public function items()
-    {
-        return $this->hasMany(OrderItem::class, 'order_id', 'id');
-    }
-
-    public function address()
-    {
-        return $this->hasOne(Address::class, 'id', 'address_id');
-    }
-
-    public function paymentMethod()
-    {
-        return $this->hasOne(PaymentMethod::class, 'id', 'payment_method_id');
+        return $this->hasOne(User::class, '_id', 'userId');
     }
 }

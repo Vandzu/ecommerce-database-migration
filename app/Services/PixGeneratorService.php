@@ -15,8 +15,8 @@ class PixGeneratorService
     public function generate(): array
     {
         return [
-            'qr_code' => $this->generateQrCode(),
-            'expiration_datetime' => Carbon::now()->addHours(1),
+            'qrCode' => $this->generateQrCode(),
+            'expirationDatetime' => Carbon::now()->addHours(1),
         ];
     }
 

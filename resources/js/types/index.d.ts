@@ -72,59 +72,59 @@ export interface Order {
   id: number;
   status: string;
   total: string;
-  created_at: string;
+  createdAt: string;
   address: {
     city: string;
     complement: string | null;
     country: string | null;
-    created_at: string;
+    createdAt: string;
     district: string;
     id: number;
-    is_default: boolean;
+    isDefault: boolean;
     number: string;
     state: string;
     street: string;
-    updated_at: string;
+    updatedAt: string;
     user_id: number;
-    zip_code: string;
+    zipCode: string;
   } | null;
   items: {
     id: number;
     quantity: number;
-    unit_price: string;
+    unitPrice: string;
     product: {
       active: boolean;
-      brand_id: number;
-      category_id: number;
-      created_at: string;
+      brandId: number;
+      categoryId: number;
+      createdAt: string;
       description: string;
-      first_image: {
-        image_url: string;
+      firstImage: {
+        imageUrl: string;
       };
       id: number;
       name: string;
       price: string;
       stock: number;
-      updated_at: string;
-      product_id: number;
+      updatedAt: string;
+      productId: number;
       quantity: number;
-      unit_price: string;
+      unitPrice: string;
     };
     review: {
       comment: string;
-      created_at: string;
+      createdAt: string;
       id: number;
-      order_item_id: number;
+      orderItemId: number;
       rating: number;
-      updated_at: number;
+      updatedAt: number;
     };
   }[];
   payment_method: {
-    created_at: string;
+    createdAt: string;
     id: number;
     type: number;
-    updated_at: string;
-    user_id: number;
+    updatedAt: string;
+    userId: number;
   };
 }
 

@@ -899,8 +899,8 @@ function testCheckoutAddressesCreate(data, scenario) {
         district: 'Centro',
         city: 'São Paulo',
         state: 'SP',
-        zip_code: `${randomIntBetween(10000, 99999)}-${randomIntBetween(100, 999)}`,
-        is_default: false,
+        zipCode: `${randomIntBetween(10000, 99999)}-${randomIntBetween(100, 999)}`,
+        isDefault: false,
     };
 
     const res = http.post(`${BASE_URL}/checkout/addresses`, JSON.stringify(addressData), {
@@ -979,10 +979,10 @@ function testCheckoutFinalize(data, scenario) {
 function testPaymentMethodCreditCard(data, scenario) {
     const paymentData = {
         type: 1,
-        card_number: '4111111111111111',
-        card_holder_name: 'Test User',
-        expiration_month: '12',
-        expiration_year: '2028',
+        cardNumber: '4111111111111111',
+        cardHolderName: 'Test User',
+        expirationMonth: '12',
+        expirationYear: '2028',
         brand: 'VISA',
     };
 
@@ -1058,32 +1058,25 @@ function testUserOrders(data, scenario) {
 // ============================================================================
 
 function testReviewCreate(data, scenario) {
+    const productId = data.sampleProductId;
+
     const reviewData = {
+        productId: productId,
+        orderId: data.sampleOrderId,
         rating: randomIntBetween(1, 5),
-        comment: `This is a performance test review. ${randomString(50)}`
+        comment: `This is a performance test review. ${randomString(50)}`,
     };
 
-    const res = http.post(
-        `${BASE_URL}/api/review/${data.sampleOrderItemId}`,
-        JSON.stringify(reviewData),
-        {
-            headers: getAuthHeaders(data, true),
-            tags: { endpoint: 'review_create', db: data.databaseType }
-        }
-    );
+    const res = http.post(`${BASE_URL}/api/review`, JSON.stringify(reviewData), {
+        headers: getAuthHeaders(data, true),
+        tags: { endpoint: 'review_create', db: data.databaseType },
+    });
 
-    const success = recordMetrics(
-        res,
-        reviewCreateTrend,
-        reviewCreateErrors,
-        getScenarioDurationByName(scenario),
-        getScenarioErrorRateByName(scenario)
-    );
+    const success = recordMetrics(res, reviewCreateTrend, reviewCreateErrors, getScenarioDurationByName(scenario), getScenarioErrorRateByName(scenario));
 
     check(res, {
-        'Review Create - Status 200/201/302': (r) =>
-            r.status === 200 || r.status === 201 || r.status === 302,
-        'Review Create - Response time < 1.5s': (r) => r.timings.duration < 1500
+        'Review Create - Status 200/201/302': (r) => r.status === 200 || r.status === 201 || r.status === 302,
+        'Review Create - Response time < 1.5s': (r) => r.timings.duration < 1500,
     });
 
     return success;
@@ -1209,7 +1202,6 @@ function testDashboardLowStock(data, scenario) {
         tags: { endpoint: 'dashboard_low_stock', db: data.databaseType },
     });
 
-    // Parse body BEFORE recordMetrics nullifies it
     let parsedBody = null;
     try {
         parsedBody = JSON.parse(res.body);

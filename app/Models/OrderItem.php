@@ -3,11 +3,13 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\Model;
+use MongoDB\Laravel\Eloquent\Model;
 
 class OrderItem extends Model
 {
     use HasFactory;
+
+    public $connection = 'mongodb';
 
     protected $fillable = [
         'order_id',
@@ -26,10 +28,5 @@ class OrderItem extends Model
     public function product()
     {
         return $this->belongsTo(Product::class, 'product_id', 'id');
-    }
-
-    public function review()
-    {
-        return $this->hasOne(Review::class, 'order_item_id', 'id');
     }
 }

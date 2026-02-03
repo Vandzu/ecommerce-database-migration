@@ -8,6 +8,7 @@
  *   node tests/k6/compare-results.js results/postgresql-results.json results/mongodb-results.json
  */
 
+const { REFUSED } = require('dns');
 const fs = require('fs');
 const path = require('path');
 
@@ -146,9 +147,9 @@ function compareEndpoints() {
         { name: 'Orders Update Status', key: 'ordersUpdateStatus', type: 'write', complexity: 'simple' },
         { name: 'Review Create', key: 'reviewCreate', type: 'write', complexity: 'simple' },
         { name: 'Review Update', key: 'reviewUpdate', type: 'write', complexity: 'simple' },
-        { name: 'Home', key: 'home', type: 'read', complexity: 'complex' },
+        { name: 'Home', key: 'home', type: 'aggregation', complexity: 'complex' },
         { name: 'Products Search', key: 'productsSearch', type: 'read', complexity: 'medium' },
-        { name: 'Product Details', key: 'productDetails', type: 'read', complexity: 'medium' },
+        { name: 'Product Details', key: 'productDetails', type: 'aggregation', complexity: 'medium' },
         { name: 'Cart Sync', key: 'cartSync', type: 'write', complexity: 'medium' },
         { name: 'Checkout Addresses', key: 'checkoutAddresses', type: 'write', complexity: 'medium' },
         { name: 'Checkout Payment', key: 'checkoutPayment', type: 'write', complexity: 'medium' },

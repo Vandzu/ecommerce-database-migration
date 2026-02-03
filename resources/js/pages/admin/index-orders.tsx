@@ -89,7 +89,7 @@ export default function AdminOrders({ orders }: Props) {
                     </TableCell>
                     <TableCell>R$ {parseInt(`${total}`).toFixed(2)}</TableCell>
                     <TableCell>
-                      {new Date(order.created_at).toLocaleString()}
+                      {new Date(order.createdAt).toLocaleString()}
                     </TableCell>
                     <TableCell className="flex gap-2">
                       <button
@@ -134,11 +134,10 @@ export default function AdminOrders({ orders }: Props) {
             <Link
               key={i}
               href={link.url ?? "#"}
-              className={`px-3 py-1 text-sm rounded-md ${
-                link.active
-                  ? "bg-primary text-white dark:text-black"
-                  : "bg-muted text-muted-foreground"
-              }`}
+              className={`px-3 py-1 text-sm rounded-md ${link.active
+                ? "bg-primary text-white dark:text-black"
+                : "bg-muted text-muted-foreground"
+                }`}
             >
               {link.label.includes("Previous") ? (
                 <ArrowLeft />
@@ -167,8 +166,8 @@ export default function AdminOrders({ orders }: Props) {
               <strong>Pagamento:</strong>{" "}
               {
                 PAYMENT_METHOD_LABEL[
-                  selectedOrder?.payment_method
-                    ?.type as keyof typeof PAYMENT_METHOD_LABEL
+                selectedOrder?.payment_method
+                  ?.type as keyof typeof PAYMENT_METHOD_LABEL
                 ]
               }
             </p>
@@ -177,9 +176,9 @@ export default function AdminOrders({ orders }: Props) {
           <ul className="space-y-2">
             {selectedOrder?.items.map((item) => (
               <li key={item.id} className="flex items-center gap-4">
-                {item.product.first_image ? (
+                {item.product.firstImage ? (
                   <img
-                    src={`/storage/${item.product.first_image.image_url}`}
+                    src={`/storage/${item.product.firstImage.imageUrl}`}
                     alt={item.product.name}
                     className="w-16 h-16 object-cover rounded"
                   />
@@ -192,7 +191,7 @@ export default function AdminOrders({ orders }: Props) {
                   <p className="font-medium">{item.product.name}</p>
                   <p className="text-sm">
                     {item.quantity} x R$
-                    {parseFloat(item.unit_price).toFixed(2)}
+                    {parseFloat(item.unitPrice).toFixed(2)}
                   </p>
                 </div>
               </li>

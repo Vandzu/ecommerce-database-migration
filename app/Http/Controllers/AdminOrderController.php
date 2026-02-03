@@ -10,8 +10,8 @@ class AdminOrderController extends Controller
 {
     public function index()
     {
-        $orders = Order::with(['user', 'items.product.firstImage', 'address', 'paymentMethod'])
-            ->orderBy('created_at', 'desc')
+        $orders = Order::with(['user'])
+            ->orderBy('createdAt', 'desc')
             ->paginate(10);
 
         return Inertia::render('admin/index-orders', [
@@ -31,12 +31,13 @@ class AdminOrderController extends Controller
         return redirect()->back()->with('success', 'Status atualizado com sucesso!');
     }
 
+
     public function indexApi()
     {
         return [
             'props' => [
-                'orders' => Order::with(['user', 'items.product.firstImage', 'address', 'paymentMethod'])
-                    ->orderBy('created_at', 'desc')
+                'orders' => Order::with(['user'])
+                    ->orderBy('createdAt', 'desc')
                     ->paginate(10)
             ]
         ];
